@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Menu{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">Menu</h4>
+</div>
+
+<!-- Category filter -->
+<div class="mb-3">
+  <a href="{% url 'menu' %}" class="btn btn-sm {% if not selected_cat %}btn-danger{% else %}btn-outline-secondary{% endif %} me-1">All</a>
+  {% for cat in categories %}
+  <a href="?category={{ cat.id }}" class="btn btn-sm {% if selected_cat == cat.id|stringformat:'s' %}btn-danger{% else %}btn-outline-secondary{% endif %} me-1">{{ cat.name }}</a>
+  {% endfor %}
+</div>
+
+<div class="row g-3">
+  {% for item in items %}
+  <div class="col-sm-6 col-lg-4 col-xl-3">
+    <div class="card h-100">
+      {% if item.image %}
+      <img src="{{ item.image.url }}" class="card-img-top" style="height:160px;object-fit:cover;" alt="{{ item.name }}">
+      {% else %}
+      <div class="bg-light d-flex align-items-center justify-content-center" style="height:120px;">
+        <i class="bi bi-image text-muted fs-2"></i>
+      </div>
+      {% endif %}
+      <div class="card-body">
+        <h6 class="card-title fw-bold">{{ item.name }}</h6>
+        <p class="card-text text-muted small">{{ item.description|truncatechars:80 }}</p>
+        <div class="d-flex justify-content-between align-items-center mt-2">
+          <span class="fw-bold text-danger">₹{{ item.price }}</span>
+          <span class="badge {% if item.is_available %}bg-success{% else %}bg-secondary{% endif %}">
+            {% if item.is_available %}Available{% else %}Unavailable{% endif %}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12 text-center py-5 text-muted">
+    <i class="bi bi-journal-x fs-1"></i>
+    <p class="mt-2">No menu items found.</p>
+    <a href="/admin/core/menuitem/add/" class="btn btn-danger">Add from Admin</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
